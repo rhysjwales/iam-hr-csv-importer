@@ -1,88 +1,105 @@
-# IAM HR CSV Importer
+# IAM ERP Access Importer (Excel + VBA)
 
-A small PowerShell 7 script that checks a messy HR CSV feed before it is imported into an identity system, and splits it into clean rows and quarantined rows. HR exports often arrive with duplicate IDs, missing managers, badly formed emails or dates typed in different formats, and those problems cause failed imports or wrong access further down the joiner, mover and leaver process.
+An Excel macro workbook for requesting access to a Generic Enterprise ERP. A requester enters a person's full name, email and job role, and the `ExportErpImportCsv` macro looks the role up in a hidden role-based access control (RBAC) matrix and writes one combined CSV with one row per user and entitlement, ready to load into the ERP.
 
-All company, staff and email details in the sample data are fictional. The company is "Taff Valley Services" and every email uses the reserved `taffvalley.example` domain.
+This replaces the earlier PowerShell HR CSV validator, so the repo now focuses on one tool: the Excel importer used by the access team.
+
+All company and staff details are fictional. The company is "Taff Valley Services" and every email uses the reserved `taffvalley.example` domain.
 
 ## Files
 
 ```
-Import-HrFeed.ps1            The script, with comment-based help
-data/
-  sample-hr-feed.csv         Sample HR feed with 13 rows, including deliberate defects
-  valid-departments.json     Valid department codes and names
+ERP-Access-Importer.xlsx     The workbook: UserInput sheet plus a hidden RoleMatrix sheet
+vba/
+  ExportErpImportCsv.bas     The VBA macro module
+scripts/
+  Generate-Workbook.py       Rebuilds the workbook and the sample CSV with openpyxl
 output/
-  clean-import.csv           Sample result: rows that passed, cleaned and normalised
-  quarantine-errors.csv      Sample result: rejected rows with the exact failure reason
+  erp-import-ready.csv       Sample output produced from the 8 sample users
 .gitignore
 ```
 
-The sample outputs in `output/` are committed so you can see the results here on GitHub.
+The sample output is committed so you can see the result here on GitHub without opening Excel.
 
-## What it checks
+## How it fits together
 
-- Missing or duplicate `EmployeeId`
-- Missing first name, last name, job title or status
-- Missing or badly formed email address
-- Missing `ManagerId` (allowed only for manager, director and head of roles)
-- Department code not listed in `data/valid-departments.json`
-- Missing or invalid `StartDate` (accepts `yyyy-MM-dd` and UK `dd/MM/yyyy`)
-- Unknown `Status` (must be `Active`, `OnLeave` or `Terminated`)
+```
+UserInput (visible)            RoleMatrix (hidden)              erp-import-ready.csv
+-------------------            -------------------              -------------------
+FullName  Email  Role   --->   JobRole -> ErpModule,      --->  one row per user
+                               EntitlementCode                  and entitlement
+```
 
-Every problem on a row is recorded, separated by semicolons, so one pass shows everything that needs fixing.
+1. **`UserInput`** is the only sheet users see. It has three columns, `FullName`, `Email` and `Role`, with the headers on row 3 and a short instructions box beside the table. The `Role` column has a dropdown so only valid job roles can be picked.
+2. **`RoleMatrix`** is hidden. It holds the list of 7 job roles that feeds the dropdown (`A2:A8`), and below that the pure RBAC mapping of each job role to its ERP modules and entitlement codes, with 2 to 4 entitlements per role.
+3. **The macro** validates each input row, expands each valid role into its entitlements and writes the CSV.
 
-## Cleaning applied to accepted rows
+Keeping the mapping on a hidden sheet means the access team can change which entitlements a role grants without editing any code.
 
-- Leading and trailing spaces removed from every field
-- Emails converted to lowercase
-- Department codes converted to upper case
-- Start dates normalised to `yyyy-MM-dd`
+## Job roles and entitlements
+
+| Job role | ERP module | Entitlement codes |
+| --- | --- | --- |
+| Accounts Payable Clerk | Accounts Payable, General Ledger | `AP_INVOICE_ENTRY`, `AP_SUPPLIER_VIEW`, `GL_JOURNAL_VIEW` |
+| Procurement Officer | Procurement | `PO_CREATE`, `PO_VIEW`, `SUPPLIER_VIEW` |
+| Finance Manager | Accounts Payable, General Ledger, Procurement | `AP_PAYMENT_APPROVE`, `GL_JOURNAL_POST`, `GL_JOURNAL_VIEW`, `PO_APPROVE` |
+| Warehouse Supervisor | Inventory, Procurement | `INV_STOCK_ADJUST`, `INV_STOCK_VIEW`, `GOODS_RECEIPT_ENTRY` |
+| HR Administrator | HR Core | `HR_RECORD_VIEW`, `HR_RECORD_MAINTAIN` |
+| IT Support Analyst | System Admin, Audit | `ERP_USER_READ`, `ERP_USER_MAINTAIN`, `ERP_AUDIT_READ` |
+| Read-Only Auditor | Audit, General Ledger, System Admin | `ERP_AUDIT_READ`, `GL_JOURNAL_VIEW`, `ERP_USER_READ` |
+
+## Validation
+
+Each input row is skipped, and listed in the summary message, when it has:
+
+- a missing `FullName`
+- an email without an `@` and a `.` after it, or containing spaces
+- an email that already appeared on an earlier row (not case sensitive)
+- a blank role, or a role that is not in `RoleMatrix`
+
+Completely blank rows are ignored.
+
+## Setting up the macro
+
+The workbook is saved as `.xlsx` with the macro supplied separately, so the code can be reviewed on GitHub.
+
+1. Open `ERP-Access-Importer.xlsx` in Excel.
+2. Press `Alt + F11` to open the Visual Basic Editor.
+3. Choose **File > Import File** and select `vba/ExportErpImportCsv.bas`.
+4. Press `Ctrl + S`, choose **Excel Macro-Enabled Workbook (*.xlsm)** and save.
+5. To see the hidden matrix, right-click a sheet tab and choose **Unhide > RoleMatrix**.
 
 ## Running it
 
-Requires PowerShell 7 or later (`pwsh`).
+1. Fill in `FullName`, `Email` and `Role` from row 4 downwards.
+2. Press `Alt + F8`, select `ExportErpImportCsv` and click **Run**.
+3. The macro saves `erp-import-ready.csv` in the same folder as the workbook and shows a summary of exported, skipped and entitlement rows.
 
-```powershell
-# Validate the sample feed
-pwsh ./Import-HrFeed.ps1
+## Output format
 
-# Validate your own feed and write results to another folder
-pwsh ./Import-HrFeed.ps1 -InputCsv ./my-hr-feed.csv -OutputDirectory ./checked
+One combined CSV, one row per user and entitlement:
 
-# Show the built-in help
-Get-Help ./Import-HrFeed.ps1 -Full
+```csv
+FullName,Email,JobRole,ErpModule,EntitlementCode,Action
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_INVOICE_ENTRY,GRANT
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_SUPPLIER_VIEW,GRANT
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,General Ledger,GL_JOURNAL_VIEW,GRANT
+Carys Lewis,carys.lewis@taffvalley.example,Procurement Officer,Procurement,PO_CREATE,GRANT
 ```
 
-| Parameter | Default | Description |
-| --- | --- | --- |
-| `-InputCsv` | `data/sample-hr-feed.csv` | HR feed to validate |
-| `-DepartmentsFile` | `data/valid-departments.json` | Valid department codes |
-| `-OutputDirectory` | `output` | Folder for the two output files |
+Values containing commas or quotes are CSV-escaped by the macro. The full sample, 8 users and 24 entitlement rows, is in [`output/erp-import-ready.csv`](output/erp-import-ready.csv).
 
-The script returns exit code 2 if any row is quarantined, which makes it easy to use in a scheduled import. The input feed is never changed.
+## Rebuilding the workbook
 
-## Sample result
-
-```
-HR feed check: sample-hr-feed.csv
-------------------------------------------------------------
-  Rows read        13
-  Clean             7  -> clean-import.csv
-  Quarantined       6  -> quarantine-errors.csv
-
-Quarantined rows:
-  Row 5   TVS004  Missing Email
-  Row 6   TVS005  Missing ManagerId
-  Row 7   TVS006  Invalid StartDate '31/02/2024'
-  Row 8   TVS007  Unknown Department code 'MKT'
-  Row 9   TVS008  Malformed Email 'hannah.clarke.taffvalley.example'
-  Row 10  TVS003  Duplicate EmployeeId TVS003 (first seen on row 4)
+```bash
+pip install openpyxl
+python3 scripts/Generate-Workbook.py
 ```
 
-See [`output/clean-import.csv`](output/clean-import.csv) and [`output/quarantine-errors.csv`](output/quarantine-errors.csv) for the full files.
+This recreates `ERP-Access-Importer.xlsx` and `output/erp-import-ready.csv` from the data in the script.
 
 ## Ideas for later
 
-- Check that every `ManagerId` points to an employee who exists in the feed.
-- Write the clean file straight into a staging table or identity platform import.
-- Keep a dated history of quarantine files to track HR data quality over time.
+- Add a `REVOKE` action so the same sheet can be used for leavers and movers.
+- Add a button on `UserInput` that runs the macro.
+- Check the requested entitlements against SoD rules before export.

@@ -1,0 +1,25 @@
+FullName,Email,JobRole,ErpModule,EntitlementCode,Action
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_INVOICE_ENTRY,GRANT
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_SUPPLIER_VIEW,GRANT
+Hannah Clarke,hannah.clarke@taffvalley.example,Accounts Payable Clerk,General Ledger,GL_JOURNAL_VIEW,GRANT
+Carys Lewis,carys.lewis@taffvalley.example,Procurement Officer,Procurement,PO_CREATE,GRANT
+Carys Lewis,carys.lewis@taffvalley.example,Procurement Officer,Procurement,PO_VIEW,GRANT
+Carys Lewis,carys.lewis@taffvalley.example,Procurement Officer,Procurement,SUPPLIER_VIEW,GRANT
+Rhian Thomas,rhian.thomas@taffvalley.example,Finance Manager,Accounts Payable,AP_PAYMENT_APPROVE,GRANT
+Rhian Thomas,rhian.thomas@taffvalley.example,Finance Manager,General Ledger,GL_JOURNAL_POST,GRANT
+Rhian Thomas,rhian.thomas@taffvalley.example,Finance Manager,General Ledger,GL_JOURNAL_VIEW,GRANT
+Rhian Thomas,rhian.thomas@taffvalley.example,Finance Manager,Procurement,PO_APPROVE,GRANT
+Dylan Hughes,dylan.hughes@taffvalley.example,Warehouse Supervisor,Inventory,INV_STOCK_ADJUST,GRANT
+Dylan Hughes,dylan.hughes@taffvalley.example,Warehouse Supervisor,Inventory,INV_STOCK_VIEW,GRANT
+Dylan Hughes,dylan.hughes@taffvalley.example,Warehouse Supervisor,Procurement,GOODS_RECEIPT_ENTRY,GRANT
+Elin Williams,elin.williams@taffvalley.example,HR Administrator,HR Core,HR_RECORD_VIEW,GRANT
+Elin Williams,elin.williams@taffvalley.example,HR Administrator,HR Core,HR_RECORD_MAINTAIN,GRANT
+Gareth Price,gareth.price@taffvalley.example,IT Support Analyst,System Admin,ERP_USER_READ,GRANT
+Gareth Price,gareth.price@taffvalley.example,IT Support Analyst,System Admin,ERP_USER_MAINTAIN,GRANT
+Gareth Price,gareth.price@taffvalley.example,IT Support Analyst,Audit,ERP_AUDIT_READ,GRANT
+Bethan Jones,bethan.jones@taffvalley.example,Read-Only Auditor,Audit,ERP_AUDIT_READ,GRANT
+Bethan Jones,bethan.jones@taffvalley.example,Read-Only Auditor,General Ledger,GL_JOURNAL_VIEW,GRANT
+Bethan Jones,bethan.jones@taffvalley.example,Read-Only Auditor,System Admin,ERP_USER_READ,GRANT
+Owen Davies,owen.davies@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_INVOICE_ENTRY,GRANT
+Owen Davies,owen.davies@taffvalley.example,Accounts Payable Clerk,Accounts Payable,AP_SUPPLIER_VIEW,GRANT
+Owen Davies,owen.davies@taffvalley.example,Accounts Payable Clerk,General Ledger,GL_JOURNAL_VIEW,GRANT
