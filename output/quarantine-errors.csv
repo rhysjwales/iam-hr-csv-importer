@@ -1,0 +1,7 @@
+"RowNumber","EmployeeId","FirstName","LastName","Email","Department","JobTitle","ManagerId","StartDate","Status","FailureReason"
+"5","TVS004","Megan","Roberts","","PAY","Payroll Officer","TVS002","2023-06-05","Active","Missing Email"
+"6","TVS005","Dylan","Hughes","dylan.hughes@taffvalley.example","OPS","Operations Coordinator","","2022-11-21","Active","Missing ManagerId"
+"7","TVS006","Ffion","Morgan","ffion.morgan@taffvalley.example","SALES","Sales Executive","TVS012","31/02/2024","Active","Invalid StartDate '31/02/2024'"
+"8","TVS007","Sam","Patel","sam.patel@taffvalley.example","MKT","Marketing Assistant","TVS012","2024-04-08","Active","Unknown Department code 'MKT'"
+"9","TVS008","Hannah","Clarke","hannah.clarke.taffvalley.example","FIN","Accounts Payable Clerk","TVS001","2019-07-22","Active","Malformed Email 'hannah.clarke.taffvalley.example'"
+"10","TVS003","Gareth","Price","gareth.price@taffvalley.example","IT","Service Desk Analyst","TVS011","2022-01-10","Active","Duplicate EmployeeId TVS003 (first seen on row 4)"
