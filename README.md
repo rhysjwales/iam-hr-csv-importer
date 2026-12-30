@@ -2,9 +2,25 @@
 
 An Excel macro workbook for requesting access to a Generic Enterprise ERP. A requester enters a person's full name, email and job role, and the `ExportErpImportCsv` macro looks the role up in a hidden role-based access control (RBAC) matrix and writes one combined CSV with one row per user and entitlement, ready to load into the ERP.
 
+[Read the case study](https://rhysj.wales/tools/hr-csv-importer/case-study/) | [More of my work on rhysj.wales](https://rhysj.wales)
+
+![ERP access importer showing sample data](docs/screenshot.png)
+
+*The sample workbook rendered for this page.*
+
 This replaces the earlier PowerShell HR CSV validator, so the repo now focuses on one tool: the Excel importer used by the access team.
 
 All company and staff details are fictional. The company is "Taff Valley Services" and every email uses the reserved `taffvalley.example` domain.
+
+## Why it matters
+
+Giving people access based on their job role keeps requests consistent and avoids typing out each permission by hand.
+
+## What this project shows
+
+Excel, VBA and Python, role-based access control, and validating requests before they're imported into another system.
+
+The included sample data is fictional. No real people, companies or access records are used in the samples.
 
 ## Files
 
